@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Birthday Adventure</title>
+<style>
+:root{
+  --main-heading-color: #605C5C;
+  --main-heading-size: 30px;
+  --bg-start: #85C7DF;
+  --bg-end: #85C7DF;
+  --welcome-card-start: #E9D6AF;
+  --welcome-card-end: #E9D6AF;
+  --btn-accent: #C8453B;
+  --btn-accent-2: #C8453B;
+}
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  text-align:center;
+  background: linear-gradient(135deg,var(--bg-start),var(--bg-end));
+  color:#333;
+}
+#mount{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:20px;
+  box-sizing:border-box;
+}
+.main-heading {
+  color: var(--main-heading-color);
+  font-size: var(--main-heading-size);
+  margin: 18px 0;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.08);
+}
+#welcome-text, #end-text {
+  background: linear-gradient(135deg, var(--welcome-card-start), var(--welcome-card-end));
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.10);
+  max-width: 260px;
+  margin: 24px auto;
+  padding: 28px;
+  font-size: 18px;
+  color:#CE763B;
+  line-height:1.5;
+  cursor: pointer;
+}
+.choice-container {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:18px;
+  margin:20px 0;
+}
+.choice{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  max-width:220px;
+}
+.choice img {
+  width:220px;
+  height:220px;
+  object-fit:cover;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  cursor:pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.choice img:hover { transform: translateY(-6px) scale(1.03); box-shadow:0 12px 36px rgba(0,0,0,0.15); }
+img.center {
+  display:block;
+  margin:18px auto;
+  width:220px;
+  height:220px;
+  object-fit:cover;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  cursor:pointer;
+}
+.caption { margin-top:10px; font-weight:700; color:#444; text-align:center; }
+.button-container {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+.btn {
+  padding:10px 18px;
+  font-weight:700;
+  border-radius:10px;
+  border:0;
+  background: linear-gradient(90deg, var(--btn-accent-2), var(--btn-accent));
+  color:#F9EED7;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(212,91,91,0.18);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover { transform: translateY(-4px); box-shadow:0 14px 40px rgba(212,91,91,0.22); }
+@media (max-width:520px){
+  :root { --main-heading-size: 28px; }
+  .choice img, img.center { width:160px; height:160px; }
+}
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<script>
+// ---------------- Dessert Options ----------------
+const dessertOptions = [
+  { caption:"🍦 Old Faithful", img:"oldfaithful.jpg", next:{caption:"🍨 Let's go to Baskin Robbins", img:"baskin.jpg"}},
+  { caption:"🍧 Classics", img:"classics.jpg", next:{caption:"🍨 Let's go to Sweet Tooth Gelato & Desserts", img:"sweettooth.jpg"}},
+  { caption:"🍮 Somewhat Risky", img:"somewhat.jpg", next:{caption:"🍨 Let's go to Milki Desserts", img:"milki.jpg"}}
+];
+
+// ---------------- Helper: Adventure Food Option Builder ----------------
+function makeFoodOption(caption, placeImg, placeName){
+  return {
+    caption: caption,
+    img: placeImg,
+    next: {
+      caption: `🍴 Let's go to ${placeName}`,
+      img: placeImg,
+      next: {
+        caption: "🍰 Dessert",
+        img: "dessert.jpg",
+        choices: dessertOptions
+      }
+    }
+  };
+}
+
+// ---------------- Dessert tile node ----------------
+const dessertChoiceNode = { caption:"🍰 Dessert", img:"dessert.jpg", choices: dessertOptions };
+
+// ---------------- Adventure Branch ----------------
+const adventureFoodChoices = [
+  makeFoodOption("🍔 Burgers","grill.jpg","Hittin' the Grill"),
+  makeFoodOption("☕ Café","janus.jpg","Janus Deli"),
+  makeFoodOption("🍜 Asian","longtide.jpg","Longtide"),
+  makeFoodOption("🥘 Comfort Food","ikea.jpg","IKEA")
+];
+
+const adventureBranch = {
+  caption:"🏌️ Let's go to Top Golf", img: "topgolf.jpg",
+  choices:[
+    { caption:"🍴 Food", img:"food.jpg", choices: adventureFoodChoices },
+    dessertChoiceNode
+  ]
+};
+
+// ---------------- Park Food (Picnic / Café) ----------------
+const picnicChoice = {
+  caption: "🧺 Picnic",
+  img: "picnic.jpg",
+  next: {
+    caption: "🧺 Let's go have a picnic",
+    img: "picnic.jpg",
+    next: dessertChoiceNode
+  }
+};
+
+const pantryNode = {
+  caption: "☕ Let's go to The Pantry HQ",
+  img: "pantry_hq.jpg",
+  next: dessertChoiceNode
+};
+
+const eightOunceNode = {
+  caption: "☕ Let's go to Eight Ounce Cafe",
+  img: "eight_ounce.jpg",
+  next: dessertChoiceNode
+};
+
+const cafeSubChoices = [
+  { caption: "⭐ Highly Recommended", img: "recommended.jpg", next: pantryNode },
+  { caption: "😎 Looks Cool", img: "looks_cool.jpg", next: eightOunceNode }
+];
+
+const cafeChoice = {
+  caption: "☕ Café",
+  img: "cafe.jpg",
+  choices: cafeSubChoices
+};
+
+const parkFoodNode = { caption:"🍴 Food", img:"food.jpg", choices: [ picnicChoice, cafeChoice ] };
+
+// ---------------- Chill Branch ----------------
+const afterBushwalkNode = { caption:"🥾 Let's go for a bushwalk", img:"bushwalk.jpg", choices: [ parkFoodNode, dessertChoiceNode ] };
+const bushwalkChoice = { caption:"💪 A bit of energy", img:"bushwalk.jpg", next: afterBushwalkNode };
+
+const afterGamesChillNode = { caption:"🎲 Let's go play some games and chill", img:"games.jpg", choices: [ parkFoodNode, dessertChoiceNode ] };
+const gamesChillChoice = { caption:"😌 Not much energy", img:"games.jpg", next: afterGamesChillNode };
+
+const chillActivityNode = { caption:"🎯 Activity", img:"activity.jpg", choices: [ bushwalkChoice, gamesChillChoice ] };
+
+const chillBranch = {
+  caption:"🌳 Let's go to Springwood Conservation Park", img:"springwood.jpg",
+  choices:[
+    parkFoodNode,
+    chillActivityNode
+  ]
+};
+
+// ---------------- Super Chill Branch ----------------
+const afterBeachWalkNode = { caption:"🚶‍♀️ Let's go for a walk along the beach", img:"beachwalk.jpg", choices: [ parkFoodNode, dessertChoiceNode ] };
+const beachWalkChoice = { caption:"💪 A bit of energy", img:"beachwalk.jpg", next: afterBeachWalkNode };
+
+const afterBeachGamesNode = { caption:"🎲 Let's go play some games and chill", img:"beachgames.jpg", choices: [ parkFoodNode, dessertChoiceNode ] }
+const beachGamesChoice = { caption:"😌 Not much energy", img:"beachgames.jpg", next: afterBeachGamesNode };
+
+const superChillActivityNode = { caption:"🎯 Activity", img:"activity.jpg", choices: [ beachWalkChoice, beachGamesChoice ] };
+
+const superChillBranch = {
+  caption:"🏖️ Let's go to Colmslie Beach Reserve", img:"colmslie.jpg",
+  choices:[
+    parkFoodNode,
+    superChillActivityNode
+  ]
+};
+
+// ---------------- Start Tree ----------------
+const adventureTree = {
+  caption:"Start",
+  next:{
+    caption:"☕ Let's go to Caffeine Trader", img:"caffeinetrader.jpg",
+    next:{
+      caption:"👣 Let's go to the podiatrist", img:"podiatrist.jpg",
+      choices:[
+        { caption:"🎢 Adventure", img:"adventure.jpg", next:adventureBranch },
+        { caption:"🌳 Chill", img:"chill.jpg", next:chillBranch },
+        { caption:"🏖️ Super Chill", img:"superchill.jpg", next:superChillBranch }
+      ]
+    }
+  }
+};
+
+// ---------------- Render Functions ----------------
+const mount = document.getElementById('mount');
+function clear(){ mount.innerHTML=''; }
+
+function showIntro(){
+  clear();
+  const h2=document.createElement('h2'); 
+  h2.className='main-heading';
+  h2.textContent='🎉 Welcome to your Birthday Adventure! 🎉';
+  mount.appendChild(h2);
+
+  const welcome=document.createElement('div'); 
+  welcome.id='welcome-text';
+  welcome.textContent='Click START and let the fun begin!';
+  
+  // Make the welcome tile clickable like the Start button
+  welcome.onclick = () => showNode(adventureTree.next);
+  
+  mount.appendChild(welcome);
+
+  const startBtn=document.createElement('button'); 
+  startBtn.className='btn';
+  startBtn.textContent='Start ➡️';
+  startBtn.onclick = () => showNode(adventureTree.next);
+  mount.appendChild(startBtn);
+}
+
+function showNode(node, history=null){
+  clear();
+  const h1=document.createElement('div'); h1.className='main-heading';
+  h1.textContent='🎈🎂 Choose Your Own Birthday Adventure 🎂🎈';
+  mount.appendChild(h1);
+
+  if(node.img){
+    const img=document.createElement('img'); 
+    img.src=node.img; img.alt=node.caption; img.className='center';
+    img.onclick = ()=>node.next ? showNode(node.next,node) : node.choices ? showChoices(node,node) : showEnd();
+    mount.appendChild(img);
+  }
+
+  const caption=document.createElement('div'); caption.className='caption';
+  caption.textContent=node.caption;
+  mount.appendChild(caption);
+
+  const btnContainer=document.createElement('div'); btnContainer.className='button-container';
+  mount.appendChild(btnContainer);
+
+  if(node.next){
+    const nextBtn=document.createElement('button'); nextBtn.className='btn';
+    nextBtn.textContent="What's Next? ➡️";
+    nextBtn.onclick = ()=>showNode(node.next,node);
+    btnContainer.appendChild(nextBtn);
+  }
+
+  if(node.choices){
+    const chooseBtn=document.createElement('button'); chooseBtn.className='btn';
+    chooseBtn.textContent="What's Next? ➡️";
+    chooseBtn.onclick = ()=>showChoices(node,node);
+    btnContainer.appendChild(chooseBtn);
+  }
+
+  const backBtn=document.createElement('button'); backBtn.className='btn';
+  backBtn.textContent='Go Back ⬅️';
+  backBtn.onclick = history ? ()=>showNode(history) : showIntro;
+  btnContainer.appendChild(backBtn);
+
+  const restartBtn=document.createElement('button'); restartBtn.className='btn';
+  restartBtn.textContent='Restart 🔄';
+  restartBtn.onclick = showIntro;
+  btnContainer.appendChild(restartBtn);
+}
+
+function showChoices(node, history=null){
+  clear();
+  const h1=document.createElement('div'); h1.className='main-heading';
+  h1.textContent='🎈🎂 Choose Your Own Birthday Adventure 🎂🎈';
+  mount.appendChild(h1);
+
+  const container=document.createElement('div'); container.className='choice-container';
+  mount.appendChild(container);
+
+  node.choices.forEach(choice=>{
+    const div=document.createElement('div'); div.className='choice';
+
+    const img=document.createElement('img'); img.src=choice.img; img.alt=choice.caption;
+    img.onclick = ()=>choice.next ? showNode(choice.next,node) : choice.choices ? showChoices(choice,node) : showEnd();
+    div.appendChild(img);
+
+    const caption=document.createElement('div'); caption.className='caption';
+    caption.textContent=choice.caption;
+    div.appendChild(caption);
+
+    container.appendChild(div);
+  });
+
+  const btnContainer=document.createElement('div'); btnContainer.className='button-container';
+  mount.appendChild(btnContainer);
+
+  const backBtn=document.createElement('button'); backBtn.className='btn';
+  backBtn.textContent='Go Back ⬅️';
+  backBtn.onclick = history ? ()=>showNode(history) : showIntro;
+  btnContainer.appendChild(backBtn);
+
+  const restartBtn=document.createElement('button'); restartBtn.className='btn';
+  restartBtn.textContent='Restart 🔄';
+  restartBtn.onclick = showIntro;
+  btnContainer.appendChild(restartBtn);
+}
+
+function showEnd(){
+  clear();
+  const h2=document.createElement('h2'); h2.className='main-heading';
+  h2.textContent='🏡 The Adventure is Over 🏡';
+  mount.appendChild(h2);
+
+  const endCard=document.createElement('div'); endCard.id='end-text';
+  endCard.textContent="It's now time to go home!";
+  endCard.onclick = showIntro;
+  mount.appendChild(endCard);
+
+  const restartBtn=document.createElement('button'); restartBtn.className='btn';
+  restartBtn.textContent='Restart 🔄';
+  restartBtn.onclick = showIntro;
+  mount.appendChild(restartBtn);
+}
+
+showIntro();
+</script>
+</body>
+</html>
